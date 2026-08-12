@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Heart Risk Assessment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>{{ app_name }}</h1>
+                    <p>{{ app_tagline }}</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Quick Load Profiles</h3>
+                <div class="preset-buttons">
+                    <button type="button" class="preset-btn" data-preset="healthy">Healthy Adult</button>
+                    <button type="button" class="preset-btn" data-preset="moderate">Moderate Risk</button>
+                    <button type="button" class="preset-btn" data-preset="high_risk">High Risk</button>
+                </div>
+            </div>
+
+            <div class="sidebar-section model-stats" id="model-stats">
+                <h3>Model Performance</h3>
+                <div class="stat-grid">
+                    <div class="stat">
+                        <span class="stat-value" id="stat-accuracy">—</span>
+                        <span class="stat-label">Accuracy</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="stat-auc">—</span>
+                        <span class="stat-label">ROC-AUC</span>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="sidebar-footer">
+                <p>UCI Cleveland Heart Dataset</p>
+                <p class="disclaimer">For educational use only — not medical advice.</p>
+            </footer>
+        </aside>
+
+        <main class="main">
+            <header class="main-header">
+                <h2>Patient Assessment Form</h2>
+                <p>Enter clinical parameters below to estimate cardiovascular risk.</p>
+            </header>
+
+            <form id="prediction-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="age">Age <span class="hint">(years)</span></label>
+                        <input type="number" id="age" name="age" min="1" max="120" value="54" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sex">Sex</label>
+                        <select id="sex" name="sex" required>
+                            <option value="1">Male</option>
+                            <option value="0">Female</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cp">Chest Pain Type</label>
+                        <select id="cp" name="cp" required>
+                            <option value="0">Typical Angina</option>
+                            <option value="1">Atypical Angina</option>
+                            <option value="2">Non-anginal Pain</option>
+                            <option value="3">Asymptomatic</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="trestbps">Resting Blood Pressure <span class="hint">(mm Hg)</span></label>
+                        <input type="number" id="trestbps" name="trestbps" min="80" max="250" value="130" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="chol">Serum Cholesterol <span class="hint">(mg/dl)</span></label>
+                        <input type="number" id="chol" name="chol" min="100" max="600" value="250" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fbs">Fasting Blood Sugar &gt; 120 mg/dl</label>
+                        <select id="fbs" name="fbs" required>
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="restecg">Resting ECG Results</label>
+                        <select id="restecg" name="restecg" required>
+                            <option value="0">Normal</option>
+                            <option value="1">ST-T Wave Abnormality</option>
+                            <option value="2">Left Ventricular Hypertrophy</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="thalach">Max Heart Rate Achieved</label>
+                        <input type="number" id="thalach" name="thalach" min="60" max="220" value="150" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="exang">Exercise Induced Angina</label>
+                        <select id="exang" name="exang" required>
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="oldpeak">ST Depression <span class="hint">(oldpeak)</span></label>
+                        <input type="number" id="oldpeak" name="oldpeak" min="0" max="10" step="0.1" value="1.0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="slope">Slope of Peak Exercise ST</label>
+                        <select id="slope" name="slope" required>
+                            <option value="0">Upsloping</option>
+                            <option value="1">Flat</option>
+                            <option value="2">Downsloping</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ca">Major Vessels <span class="hint">(0–3)</span></label>
+                        <select id="ca" name="ca" required>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="thal">Thalassemia</label>
+                        <select id="thal" name="thal" required>
+                            <option value="1">Normal</option>
+                            <option value="2">Fixed Defect</option>
+                            <option value="3">Reversible Defect</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="reset-btn" class="btn-secondary">Reset Form</button>
+                    <button type="submit" id="predict-btn" class="btn-primary">Analyze Risk</button>
+                </div>
+            </form>
+
+            <section id="result" class="result hidden">
+                <div class="result-header">
+                    <div id="result-icon" class="result-icon"></div>
+                    <div>
+                        <span id="risk-badge" class="risk-badge"></span>
+                        <h2 id="result-label"></h2>
+                        <p id="result-confidence"></p>
+                    </div>
+                </div>
+
+                <div class="probability-bars">
+                    <div class="prob-item">
+                        <span>Low Risk</span>
+                        <div class="bar-bg"><div id="bar-no" class="bar-fill safe"></div></div>
+                        <span id="prob-no">0%</span>
+                    </div>
+                    <div class="prob-item">
+                        <span>High Risk</span>
+                        <div class="bar-bg"><div id="bar-yes" class="bar-fill danger"></div></div>
+                        <span id="prob-yes">0%</span>
+                    </div>
+                </div>
+
+                <div id="recommendations" class="recommendations hidden">
+                    <h3>Recommendations</h3>
+                    <ul id="rec-list"></ul>
+                </div>
+
+                <div id="key-factors" class="key-factors hidden">
+                    <h3>Key Influencing Factors</h3>
+                    <div id="factors-list" class="factors-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        window.SAMPLE_PROFILES = {{ sample_profiles | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
